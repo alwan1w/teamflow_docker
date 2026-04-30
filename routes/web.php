@@ -1,11 +1,7 @@
 <?php
 
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PageController;
 
-Route::get('/', [PageController::class, 'home']);
-Route::get('/about', [PageController::class, 'about']);
-
-Route::get('/hello', function () {
-    return 'Hello Laravel Professional Setup';
-});
+Route::redirect('/', '/projects');
+Route::resource('projects', ProjectController::class);
