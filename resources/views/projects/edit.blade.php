@@ -1,69 +1,44 @@
-@extends('layouts.app') {{-- Menghubungkan ke pondasi layout utama --}}
+@extends('layouts.app')
 
 @section('content')
-    <h2>Edit Project</h2>
+    <div class="mx-auto max-w-2xl">
+        <div class="mb-6">
+            <a href="{{ route('projects.show', $project) }}" class="text-sm font-medium text-slate-600 hover:text-slate-900">
+                ← Back to Project Detail
+            </a>
 
-    {{--
-        action: Mengarah ke route update dengan menyertakan ID project ($project).
-        method: Tetap POST di tag HTML, karena browser tidak mendukung method PUT secara native.
-    --}}
-    <form action="{{ route('projects.update', $project) }}" method="POST">
-        @csrf {{-- Token keamanan CSRF --}}
+            <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+                Edit Project
+            </h1>
 
-        {{--
-            @method('PUT'): Memberitahu Laravel untuk menganggap request ini sebagai 'PUT' (update),
-            bukan 'POST' (simpan baru).
-        --}}
-        @method('PUT')
-
-        <div style="margin-bottom: 12px;">
-            <label for="name">Name</label><br>
-            {{--
-                old('name', $project->name):
-                Prioritas 1: Ambil data dari ketikan terakhir jika gagal validasi (old).
-                Prioritas 2: Jika baru buka halaman, ambil data asli dari database ($project->name).
-            --}}
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ old('name', $project->name) }}"
-                style="width: 100%; padding: 8px;"
-                required
-            >
+            <p class="mt-1 text-sm text-slate-500">
+                Update informasi project.
+            </p>
         </div>
 
-        <div style="margin-bottom: 12px;">
-            <label for="description">Description</label><br>
-            <textarea
-                id="description"
-                name="description"
-                style="width: 100%; padding: 8px;"
-            >{{ old('description', $project->description) }}</textarea>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <form action="{{ route('projects.update', $project) }}" method="POST" class="space-y-6">
+                @csrf
+                @method('PUT')
+
+                @include('projects._form', ['project' => $project])
+
+                <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
+                    <a
+                        href="{{ route('projects.show', $project) }}"
+                        class="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                    >
+                        Update Project
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <div style="margin-bottom: 12px;">
-            <label for="status">Status</label><br>
-            <select id="status" name="status" style="width: 100%; padding: 8px;">
-                {{--
-                    @selected(...): Direktif Laravel untuk otomatis menambahkan atribut 'selected'
-                    pada pilihan yang sesuai dengan data di database.
-                --}}
-                <option value="active" @selected(old('status', $project->status) === 'active')>
-                    Active
-                </option>
-
-                <option value="completed" @selected(old('status', $project->status) === 'completed')>
-                    Completed
-                </option>
-
-                <option value="archived" @selected(old('status', $project->status) === 'archived')>
-                    Archived
-                </option>
-            </select>
-        </div>
-
-        <button type="submit">Update</button>
-        <a href="{{ route('projects.index') }}">Cancel</a>
-    </form>
+    </div>
 @endsection

@@ -1,60 +1,106 @@
-@extends('layouts.app') {{-- Menggunakan template induk (layout utama) --}}
+@extends('layouts.app')
 
-@section('content') {{-- Memulai bagian konten --}}
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2>Projects</h2>
-        {{-- Link menuju halaman form tambah data (route create) --}}
-        <a href="{{ route('projects.create') }}">+ New Project</a>
+@section('content')
+    <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                Projects
+            </h1>
+
+            <p class="mt-1 text-sm text-slate-500">
+                Kelola semua project yang sedang berjalan.
+            </p>
+        </div>
+
+        <a
+            href="{{ route('projects.create') }}"
+            class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+        >
+            + New Project
+        </a>
     </div>
 
-    {{--
-        @forelse: Perulangan cerdas Laravel.
-        Akan melakukan looping jika ada data, atau menjalankan bagian @empty jika data kosong.
-    --}}
     @forelse ($projects as $project)
-        <div style="border: 1px solid #ddd; padding: 16px; margin-bottom: 12px;">
-            <h3>
-                {{-- Link untuk melihat detail satu proyek tertentu (route show) --}}
-                <a href="{{ route('projects.show', $project) }}">
-                    {{ $project->name }} {{-- Menampilkan kolom 'name' dari database --}}
-                </a>
-            </h3>
+        <div class="mb-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div>
+                    <div class="mb-2 flex items-center gap-2">
+                        <h2 class="text-lg font-semibold text-slate-900">
+                            <a href="{{ route('projects.show', $project) }}" class="hover:underline">
+                                {{ $project->name }}
+                            </a>
+                        </h2>
 
-            {{--
-                Ternary Operator: Jika deskripsi ada tampilkan,
-                jika null/kosong tampilkan 'Tidak ada deskripsi.'
-            --}}
-            <p>{{ $project->description ?: 'Tidak ada deskripsi.' }}</p>
+                        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium
+                            @class([
+                                'bg-emerald-100 text-emerald-700' => $project->status === 'active',
+                                'bg-blue-100 text-blue-700' => $project->status === 'completed',
+                                'bg-slate-100 text-slate-700' => $project->status === 'archived',
+                            ])
+                        ">
+                            {{ ucfirst($project->status) }}
+                        </span>
+                    </div>
 
-            <p>
-                <strong>Status:</strong> {{ $project->status }}
-            </p>
+                    <p class="max-w-2xl text-sm leading-6 text-slate-600">
+                        {{ $project->description ?: 'Tidak ada deskripsi.' }}
+                    </p>
 
-            {{-- Link menuju halaman form edit data (route edit) --}}
-            <a href="{{ route('projects.edit', $project) }}">Edit</a>
+                    <p class="mt-3 text-xs text-slate-400">
+                        Created {{ $project->created_at->format('d M Y H:i') }}
+                    </p>
+                </div>
 
-            {{--
-                Form Hapus: Method DELETE tidak didukung HTML murni,
-                jadi kita pakai POST lalu ditimpa dengan @method('DELETE')
-            --}}
-            <form action="{{ route('projects.destroy', $project) }}" method="POST" style="display: inline;">
-                @csrf {{-- Keamanan token CSRF --}}
-                @method('DELETE') {{-- Memberitahu Laravel bahwa ini adalah request DELETE --}}
+                <div class="flex items-center gap-2">
+                    <a
+                        href="{{ route('projects.show', $project) }}"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        View
+                    </a>
 
-                {{-- onclick confirm: Menampilkan pop-up konfirmasi di browser sebelum hapus --}}
-                <button type="submit" onclick="return confirm('Hapus project ini?')">
-                    Delete
-                </button>
-            </form>
+                    <a
+                        href="{{ route('projects.edit', $project) }}"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        Edit
+                    </a>
+
+                    <form action="{{ route('projects.destroy', $project) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+
+                        <button
+                            type="submit"
+                            onclick="return confirm('Hapus project ini?')"
+                            class="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                        >
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     @empty
-        {{-- Bagian ini muncul jika variabel $projects tidak memiliki data --}}
-        <p>Belum ada project.</p>
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <h2 class="text-lg font-semibold text-slate-900">
+                Belum ada project
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Mulai dengan membuat project pertama kamu.
+            </p>
+
+            <a
+                href="{{ route('projects.create') }}"
+                class="mt-5 inline-flex rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+            >
+                Create Project
+            </a>
+        </div>
     @endforelse
 
-    {{--
-        {{ $projects->links() }}: Otomatis membuat tombol navigasi halaman (Pagination)
-        jika data yang ditarik dari Controller menggunakan method ->paginate()
-    --}}
-    {{ $projects->links() }}
+    <div class="mt-6">
+        {{ $projects->links() }}
+    </div>
 @endsection
