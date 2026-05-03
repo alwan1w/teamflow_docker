@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -18,7 +19,6 @@ class ProjectController extends Controller
 
         return view('projects.index', compact('projects'));
     }
-
 
     public function create(): View
     {
@@ -40,23 +40,23 @@ class ProjectController extends Controller
             ->with('success', 'Project berhasil dibuat.');
     }
 
-    public function show(Request $request, Project $project): View
+    public function show(Project $project): View
     {
-        $this->authorizeProjectOwner($request, $project);
+        Gate::authorize('view', $project);
 
         return view('projects.show', compact('project'));
     }
 
-    public function edit(Request $request, Project $project): View
+    public function edit(Project $project): View
     {
-        $this->authorizeProjectOwner($request, $project);
+        Gate::authorize('update', $project);
 
         return view('projects.edit', compact('project'));
     }
 
     public function update(Request $request, Project $project): RedirectResponse
     {
-        $this->authorizeProjectOwner($request, $project);
+        Gate::authorize('update', $project);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -71,19 +71,14 @@ class ProjectController extends Controller
             ->with('success', 'Project berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Project $project): RedirectResponse
+    public function destroy(Project $project): RedirectResponse
     {
-        $this->authorizeProjectOwner($request, $project);
+        Gate::authorize('delete', $project);
 
         $project->delete();
 
         return redirect()
             ->route('projects.index')
             ->with('success', 'Project berhasil dihapus.');
-    }
-
-    private function authorizeProjectOwner(Request $request, Project $project): void
-    {
-        abort_unless($project->user_id === $request->user()->id, 403);
     }
 }
