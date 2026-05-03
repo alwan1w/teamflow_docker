@@ -48,7 +48,14 @@ class ProjectController extends Controller
             'tasks' => fn ($query) => $query->latest(),
         ]);
 
-        return view('projects.show', compact('project'));
+        $taskColumns = [
+            'todo' => 'Todo',
+            'in_progress' => 'In Progress',
+            'review' => 'Review',
+            'done' => 'Done',
+        ];
+
+        return view('projects.show', compact('project', 'taskColumns'));
     }
 
     public function edit(Project $project): View

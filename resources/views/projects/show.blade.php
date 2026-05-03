@@ -69,11 +69,11 @@
                 <div class="mb-4 flex items-center justify-between">
                     <div>
                         <h2 class="text-lg font-semibold text-slate-900">
-                            Tasks
+                            Kanban Board
                         </h2>
 
                         <p class="text-sm text-slate-500">
-                            Daftar task untuk project ini.
+                            Kelola task berdasarkan status pengerjaan.
                         </p>
                     </div>
 
@@ -82,74 +82,93 @@
                     </span>
                 </div>
 
-                <div class="space-y-3">
-                    @forelse ($project->tasks as $task)
-                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                                <div>
-                                    <div class="mb-2 flex flex-wrap items-center gap-2">
-                                        <h3 class="font-semibold text-slate-900">
+                <div class="grid gap-4 xl:grid-cols-4">
+                    @foreach ($taskColumns as $status => $label)
+                        @php
+                            $tasks = $project->tasks->where('status', $status);
+                        @endphp
+
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                            <div class="mb-4 flex items-center justify-between">
+                                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-600">
+                                    {{ $label }}
+                                </h3>
+
+                                <span class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+                                    {{ $tasks->count() }}
+                                </span>
+                            </div>
+
+                            <div class="space-y-3">
+                                @forelse ($tasks as $task)
+                                    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                        <h4 class="font-semibold text-slate-900">
                                             {{ $task->title }}
-                                        </h3>
+                                        </h4>
 
-                                        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium
-                                            @class([
-                                                'bg-slate-200 text-slate-700' => $task->status === 'todo',
-                                                'bg-yellow-100 text-yellow-700' => $task->status === 'in_progress',
-                                                'bg-purple-100 text-purple-700' => $task->status === 'review',
-                                                'bg-emerald-100 text-emerald-700' => $task->status === 'done',
-                                            ])
-                                        ">
-                                            {{ str_replace('_', ' ', ucfirst($task->status)) }}
-                                        </span>
-
-                                        <span class="rounded-full px-2.5 py-0.5 text-xs font-medium
-                                            @class([
-                                                'bg-slate-200 text-slate-700' => $task->priority === 'low',
-                                                'bg-orange-100 text-orange-700' => $task->priority === 'medium',
-                                                'bg-red-100 text-red-700' => $task->priority === 'high',
-                                            ])
-                                        ">
-                                            {{ ucfirst($task->priority) }}
-                                        </span>
-                                    </div>
-
-                                    <p class="text-sm leading-6 text-slate-600">
-                                        {{ $task->description ?: 'Tidak ada deskripsi.' }}
-                                    </p>
-
-                                    @if ($task->due_date)
-                                        <p class="mt-2 text-xs text-slate-500">
-                                            Due {{ $task->due_date->format('d M Y') }}
+                                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                                            {{ $task->description ?: 'Tidak ada deskripsi.' }}
                                         </p>
-                                    @endif
-                                </div>
 
-                                <form action="{{ route('projects.tasks.destroy', [$project, $task]) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
+                                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                                            <span class="rounded-full px-2.5 py-0.5 text-xs font-medium
+                                                @class([
+                                                    'bg-slate-100 text-slate-700' => $task->priority === 'low',
+                                                    'bg-orange-100 text-orange-700' => $task->priority === 'medium',
+                                                    'bg-red-100 text-red-700' => $task->priority === 'high',
+                                                ])
+                                            ">
+                                                {{ ucfirst($task->priority) }}
+                                            </span>
 
-                                    <button
-                                        type="submit"
-                                        onclick="return confirm('Hapus task ini?')"
-                                        class="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-                                    >
-                                        Delete
-                                    </button>
-                                </form>
+                                            @if ($task->due_date)
+                                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                                                    Due {{ $task->due_date->format('d M Y') }}
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <div class="mt-4 space-y-2">
+                                            <form action="{{ route('projects.tasks.update-status', [$project, $task]) }}" method="POST">
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <select
+                                                    name="status"
+                                                    onchange="this.form.submit()"
+                                                    class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs shadow-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                                                >
+                                                    <option value="todo" @selected($task->status === 'todo')>Todo</option>
+                                                    <option value="in_progress" @selected($task->status === 'in_progress')>In Progress</option>
+                                                    <option value="review" @selected($task->status === 'review')>Review</option>
+                                                    <option value="done" @selected($task->status === 'done')>Done</option>
+                                                </select>
+                                            </form>
+
+                                            <form action="{{ route('projects.tasks.destroy', [$project, $task]) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button
+                                                    type="submit"
+                                                    onclick="return confirm('Hapus task ini?')"
+                                                    class="w-full rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                                                >
+                                                    Delete Task
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center">
+                                        <p class="text-sm text-slate-500">
+                                            Belum ada task.
+                                        </p>
+                                    </div>
+                                @endforelse
                             </div>
                         </div>
-                    @empty
-                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-                            <h3 class="font-semibold text-slate-900">
-                                Belum ada task
-                            </h3>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Tambahkan task pertama untuk project ini.
-                            </p>
-                        </div>
-                    @endforelse
+                    @endforeach
                 </div>
             </div>
 

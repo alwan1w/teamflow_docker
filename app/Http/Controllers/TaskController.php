@@ -50,6 +50,25 @@ class TaskController extends Controller
             ->with('success', 'Task berhasil diperbarui.');
     }
 
+    public function updateStatus(Request $request, Project $project, Task $task): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+
+        abort_unless($task->project_id === $project->id, 404);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:todo,in_progress,review,done'],
+        ]);
+
+        $task->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('projects.show', $project)
+            ->with('success', 'Status task berhasil diperbarui.');
+    }
+
     public function destroy(Project $project, Task $task): RedirectResponse
     {
         Gate::authorize('update', $project);

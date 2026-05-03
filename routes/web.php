@@ -30,4 +30,7 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])
         ->name('projects.tasks.destroy');
+
+    Route::patch('/projects/{project}/tasks/{task}/status', [TaskController::class, 'updateStatus'])
+    ->name('projects.tasks.update-status');
 });
