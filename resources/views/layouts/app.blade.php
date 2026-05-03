@@ -22,19 +22,46 @@
                 </div>
 
                 <nav class="flex items-center gap-3">
-                    <a
-                        href="{{ route('projects.index') }}"
-                        class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                        Projects
-                    </a>
+                    @auth
+                        <a
+                            href="{{ route('projects.index') }}"
+                            class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                        >
+                            Projects
+                        </a>
 
-                    <a
-                        href="{{ route('projects.create') }}"
-                        class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
-                    >
-                        New Project
-                    </a>
+                        <a
+                            href="{{ route('projects.create') }}"
+                            class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                        >
+                            New Project
+                        </a>
+
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                                Logout
+                            </button>
+                        </form>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                        >
+                            Login
+                        </a>
+
+                        <a
+                            href="{{ route('register') }}"
+                            class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                        >
+                            Register
+                        </a>
+                    @endauth
                 </nav>
             </div>
         </header>
