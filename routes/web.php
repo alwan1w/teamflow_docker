@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/projects');
@@ -20,4 +21,13 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 
 Route::middleware('auth')->group(function () {
     Route::resource('projects', ProjectController::class);
+
+    Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])
+        ->name('projects.tasks.store');
+
+    Route::put('/projects/{project}/tasks/{task}', [TaskController::class, 'update'])
+        ->name('projects.tasks.update');
+
+    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])
+        ->name('projects.tasks.destroy');
 });
